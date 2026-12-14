@@ -35,6 +35,7 @@ jobs:
             toolchain:p
             make:p
             cmake:p
+            clang:p
             pkgconf:p
             libusb:p
 

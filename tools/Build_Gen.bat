@@ -34,10 +34,8 @@ IF EXIST "%PROGRAMFILES(X86)%\CMake" (
 ECHO CMAKE_PROGRAM=%CMAKE_PROGRAM%
 
 IF [%BUILD_TARGET%] == [mingw64] (
-    REM TODO - Ensure MinGW-w64 is in PATH for CMake to find mingw32-make
-    REM CMake Error: CMake was unable to find a build program corresponding to "MinGW Makefiles". 
-    REM CMAKE_MAKE_PROGRAM is not set.  You probably need to select a different build tool.
-    SET "PATH=C:/msys64/ucrt64/bin;%PATH%"
+    IF "%MSYS2_ROOT%"=="" SET "MSYS2_ROOT=C:\msys64"
+    SET "PATH=!MSYS2_ROOT!\ucrt64\bin;%PATH%"
     ECHO PATH=!PATH!
 
     REM toolchain
