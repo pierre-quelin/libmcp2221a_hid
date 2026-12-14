@@ -1,0 +1,69 @@
+name: Debian Trixie CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-publish:
+    name: Build, check and publish
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    env:
+      BUILD_TARGET: linux-x86_64-trixie
+      BUILD_CONFIG: Release
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install build dependencies
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            pkg-config \
+            libusb-1.0-0-dev \
+            build-essential \
+            ca-certificates \
+            cmake \
+            git \
+            python3 \
+            python3-xmlschema \
+            python3-pip \
+            cppcheck
+          if [ -f tools/requirements.txt ]; then
+            python3 -m pip install --no-cache-dir --break-system-packages -r tools/requirements.txt
+          fi
+
+      - name: Fetch and compile the library
+        shell: bash
+        run: |
+          chmod +x Build.sh tools/*.sh
+          ./Build.sh all
+
+      - name: Run static checks
+        shell: bash
+        run: ./Build.sh check
+
+      - name: Publish static check report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: libmcp2221a_hid-debian-trixie-cppcheck
+          path: |
+            build-check/
+            dist/cppcheck-result.xml
+          if-no-files-found: warn
+
+      - name: Publish successful artifact
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: libmcp2221a_hid-debian-trixie-dist
+          path: dist/
