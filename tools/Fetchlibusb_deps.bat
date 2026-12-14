@@ -43,15 +43,20 @@ IF EXIST "%DEPS_DIR%" RD /S /Q "%DEPS_DIR%"
 MKDIR "%DEPS_DIR%"
 
 ECHO [INFO] Extraction vers %DEPS_DIR% ...
-"%SEVENZ%" x "%ARCHIVE%" -o"%DEPS_DIR%" -y >NUL
+"%SEVENZ%" x "%ARCHIVE%" -o"%DEPS_DIR%" -y
 IF ERRORLEVEL 1 (
     ECHO [ERROR] Extraction 7z echouee
     EXIT /B 1
 )
 
+REM Affiche l'arborescence extraite pour verifier le chemin exact de libusb.h
+DIR /S /B "%DEPS_DIR%\*libusb.h"
+
 IF NOT EXIST "%DEPS_DIR%\include\libusb.h" (
-    ECHO [ERROR] Archive libusb invalide (include\libusb.h absent)
-    EXIT /B 1
+    IF NOT EXIST "%DEPS_DIR%\include\libusb-1.0\libusb.h" (
+        ECHO [ERROR] Archive libusb invalide ^(libusb.h absent^)
+        EXIT /B 1
+    )
 )
 
 ECHO [INFO] libusb %LIBUSB_VER% pret: %DEPS_DIR%
