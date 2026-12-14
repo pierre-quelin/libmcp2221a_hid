@@ -1,0 +1,79 @@
+name: MinGW64 UCRT CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-publish:
+    name: Build, check and publish
+    runs-on: windows-2025
+    env:
+      BUILD_TARGET: mingw64
+      BUILD_CONFIG: Release
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+
+      - name: Setup MSYS2 UCRT64
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          pacboy: >-
+            toolchain:p
+            make:p
+            cmake:p
+            clang:p
+            pkgconf:p
+            libusb:p
+
+      - name: Export MSYS2 root path
+        shell: cmd
+        run: echo MSYS2_ROOT=${{ steps.msys2.outputs.msys2-location }}>> %GITHUB_ENV%
+
+      - name: Install Cppcheck
+        shell: cmd
+        run: choco install -y cppcheck
+
+      - name: Install Python dependencies
+        shell: cmd
+        run: |
+          python -m pip install --upgrade pip
+          if exist tools\requirements.txt python -m pip install -r tools\requirements.txt
+
+      - name: Fetch and compile the library
+        shell: cmd
+        run: .\Build.bat all
+
+      - name: Run static checks
+        shell: cmd
+        run: .\Build.bat check
+
+      - name: Publish static check report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: libmcp2221a_hid-mingw64-cppcheck
+          path: |
+            build-check/
+            dist/cppcheck-result.xml
+          if-no-files-found: warn
+
+      - name: Publish successful artifact
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: libmcp2221a_hid-mingw64-ucrt-dist
+          path: dist/

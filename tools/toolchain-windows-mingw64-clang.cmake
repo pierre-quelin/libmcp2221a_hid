@@ -1,5 +1,9 @@
 # Specify the MinGW-w64 toolchain root directory
-set(TOOLCHAIN_PREFIX "C:/msys64/ucrt64")
+if(DEFINED ENV{MSYS2_ROOT} AND NOT "$ENV{MSYS2_ROOT}" STREQUAL "")
+    file(TO_CMAKE_PATH "$ENV{MSYS2_ROOT}/ucrt64" TOOLCHAIN_PREFIX)
+else()
+    set(TOOLCHAIN_PREFIX "C:/msys64/ucrt64")
+endif()
 message(STATUS "TOOLCHAIN_PREFIX: ${TOOLCHAIN_PREFIX}")
 set(TOOLCHAIN_BIN "${TOOLCHAIN_PREFIX}/bin")
 set(TOOLCHAIN_INCLUDE "${TOOLCHAIN_PREFIX}/include")
