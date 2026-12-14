@@ -1,5 +1,5 @@
 # Binaires précompilés MSVC uniquement (mingw64 : package MinGW ; Linux : pkg-config distro)
-if(NOT ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+"))
+if(NOT ($ENV{BUILD_TARGET} MATCHES "msvc(-latest|[0-9]+)"))
     return()
 endif()
 

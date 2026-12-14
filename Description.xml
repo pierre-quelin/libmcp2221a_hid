@@ -12,6 +12,7 @@
       <path>deps/libusb-1.0.30</path>
       <source type="https" artifact="archive">https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.7z</source>
       <build_target>msvc16-x86_64</build_target>
+      <build_target>msvc-latest-x86_64</build_target>
     </component>
   </components>
 </assembly>

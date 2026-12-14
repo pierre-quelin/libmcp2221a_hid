@@ -6,7 +6,7 @@
   <xs:simpleType name="buildTargetType">
     <xs:restriction base="xs:string">
       <!-- XSD patterns are already whole-string; do not use ^ $ -->
-      <xs:pattern value="(linux(-[a-z0-9_]+){0,2}|mingw64|msvc[0-9]+(-x86_64)?)"/>
+      <xs:pattern value="(linux(-[a-z0-9_]+){0,2}|mingw64|msvc(-latest|[0-9]+)(-x86_64)?)"/>
     </xs:restriction>
   </xs:simpleType>
 

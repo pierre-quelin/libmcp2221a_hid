@@ -48,8 +48,18 @@ IF [%BUILD_TARGET%] == [mingw64] (
 REM Construction de l'application pour msvc
 IF /I [%BUILD_TARGET:~0,4%] == [msvc] (
 
-    SET GENERATOR_MAP=msvc9-x86:"Visual Studio 9 2008" -A Win32;msvc10-x86:"Visual Studio 10 2010" -A Win32;msvc16-x86:"Visual Studio 16 2019" -A Win32;msvc16-x86_64:"Visual Studio 16 2019" -A x64
+    SET GENERATOR_MAP=msvc9-x86:"Visual Studio 9 2008" -A Win32;msvc10-x86:"Visual Studio 10 2010" -A Win32;msvc16-x86:"Visual Studio 16 2019" -A Win32;msvc16-x86_64:"Visual Studio 16 2019" -A x64;msvc-latest-x86_64:"Visual Studio 17 2022" -A x64
     FOR /F "delims=;" %%a IN ("!GENERATOR_MAP:*%BUILD_TARGET%:=!") DO SET GENERATOR=%%a
+    IF [%BUILD_TARGET%] == [msvc-latest-x86_64] (
+        SET "_VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+        IF EXIST "!_VSWHERE!" (
+            FOR /F "tokens=1 delims=." %%v IN ('"!_VSWHERE!" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion') DO (
+                IF [%%v] == [18] SET GENERATOR="Visual Studio 18 2026" -A x64
+                IF [%%v] == [17] SET GENERATOR="Visual Studio 17 2022" -A x64
+                IF [%%v] == [16] SET GENERATOR="Visual Studio 16 2019" -A x64
+            )
+        )
+    )
 
     PUSHD "%~dp0..\build"
     IF NOT EXIST "CMakeCache.txt" (

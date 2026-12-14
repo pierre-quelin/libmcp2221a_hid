@@ -75,7 +75,7 @@ elseif ($ENV{BUILD_TARGET} STREQUAL "mingw64")
             -Wlogical-op -Wshadow -Wpedantic -Wmisleading-indentation -Wduplicated-cond -Wnull-dereference
         )
     endif()
-elseif ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+")
+elseif ($ENV{BUILD_TARGET} MATCHES "msvc(-latest|[0-9]+)")
     # MinGW/MSVC : NOMINMAX (évite macros min/max), NOGDI (évite wingdi.h et #define ERROR 0)
     add_compile_definitions(NOMINMAX NOGDI)
 
@@ -119,7 +119,7 @@ elseif($ENV{BUILD_TARGET} STREQUAL "mingw64")
     else()
         target_link_libraries(${PROJECT_NAME} PUBLIC usb-1.0)
     endif()
-elseif($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+")
+elseif($ENV{BUILD_TARGET} MATCHES "msvc(-latest|[0-9]+)")
     target_link_libraries(${PROJECT_NAME} PUBLIC libusb::libusb)
 endif()
 
@@ -133,7 +133,7 @@ install(FILES
         src/mcp2221a/hid/mcp2221a_hid_types.hpp
         DESTINATION ${_DIST_ROOT}/include/mcp2221a/hid)
 
-if ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+" OR MSVC)
+if ($ENV{BUILD_TARGET} MATCHES "msvc(-latest|[0-9]+)" OR MSVC)
     if(TARGET libusb::libusb)
         get_target_property(_LIBUSB_RUNTIME_DLL libusb::libusb IMPORTED_LOCATION_RELEASE)
         if(NOT _LIBUSB_RUNTIME_DLL OR _LIBUSB_RUNTIME_DLL MATCHES "NOTFOUND")

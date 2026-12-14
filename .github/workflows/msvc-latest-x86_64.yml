@@ -1,0 +1,59 @@
+name: Windows MSVC Latest CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-publish:
+    name: Build, check and publish
+    runs-on: windows-latest
+    env:
+      BUILD_TARGET: msvc-latest-x86_64
+      BUILD_CONFIG: Release
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+
+      - name: Install build dependencies
+        shell: cmd
+        run: |
+          python -m pip install --upgrade pip
+          if exist tools\requirements.txt python -m pip install -r tools\requirements.txt
+          choco install -y cppcheck
+          choco install -y cmake
+
+      - name: Fetch and compile the library
+        shell: cmd
+        run: .\Build.bat all
+
+      - name: Run static checks
+        shell: cmd
+        run: .\Build.bat check
+
+      - name: Publish static check report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: libmcp2221a_hid-msvc-latest-x86_64-cppcheck
+          path: |
+            build-check/
+            dist/cppcheck-result.xml
+          if-no-files-found: warn
+
+      - name: Publish successful artifact
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: libmcp2221a_hid-msvc-latest-dist
+          path: dist/
