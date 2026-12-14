@@ -49,9 +49,6 @@ IF ERRORLEVEL 1 (
     EXIT /B 1
 )
 
-REM Affiche l'arborescence extraite pour verifier le chemin exact de libusb.h
-DIR /S /B "%DEPS_DIR%\*libusb.h"
-
 IF NOT EXIST "%DEPS_DIR%\include\libusb.h" (
     IF NOT EXIST "%DEPS_DIR%\include\libusb-1.0\libusb.h" (
         ECHO [ERROR] Archive libusb invalide ^(libusb.h absent^)
