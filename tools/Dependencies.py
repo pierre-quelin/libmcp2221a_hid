@@ -628,7 +628,14 @@ def run_command(
         validate(description, schema)
         variant = resolve_variant(root, project, build_target)
         if variant is None:
-            _die("resolve requires <variant> entries in Description.xml")
+            target = resolve_build_target(root, project, build_target)
+            if shell == "bat":
+                print(f"SET BUILD_TARGET={target}")
+            elif shell == "powershell":
+                print(f"$env:BUILD_TARGET = '{target}'")
+            else:
+                print(f"export BUILD_TARGET='{target}'")
+            return
         emit_resolve(variant, shell)
         return
 
