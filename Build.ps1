@@ -22,6 +22,7 @@ $ErrorActionPreference = "Stop"
 $RootDir = $PSScriptRoot
 $ToolsDir = Join-Path $RootDir "tools"
 $DescriptionFile = Join-Path $RootDir "Description.xml"
+$DependenciesScript = Join-Path $ToolsDir "Dependencies.py"
 
 function Invoke-Python {
     param([string[]]$Arguments)
@@ -50,8 +51,8 @@ function Find-CMake {
 }
 
 function Resolve-Description {
-    if (-not (Test-Path $DescriptionFile)) { return }
-    $lines = Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "resolve", "--shell", "powershell")
+    if (-not (Test-Path $DescriptionFile) -or -not (Test-Path $DependenciesScript)) { return }
+    $lines = Invoke-Python -Arguments @($DependenciesScript, "-d", $DescriptionFile, "resolve", "--shell", "powershell")
     foreach ($line in $lines) {
         if ($line -match '^\$env:([A-Za-z0-9_]+)\s*=\s*''(.*)''$') {
             $name = $Matches[1]
@@ -134,8 +135,8 @@ function Get-PresetBinaryDir {
 
 function Invoke-Fetch {
     Resolve-Description
-    if (Test-Path $DescriptionFile) {
-        Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "fetch")
+    if ((Test-Path $DescriptionFile) -and (Test-Path $DependenciesScript)) {
+        Invoke-Python -Arguments @($DependenciesScript, "-d", $DescriptionFile, "fetch")
     }
 }
 
@@ -205,8 +206,8 @@ function Invoke-UTest {
 
 function Invoke-Check {
     Resolve-Description
-    if (Test-Path $DescriptionFile) {
-        Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "check")
+    if ((Test-Path $DescriptionFile) -and (Test-Path $DependenciesScript)) {
+        Invoke-Python -Arguments @($DependenciesScript, "-d", $DescriptionFile, "check")
     }
 
     $cfg = Get-EffectiveConfig
@@ -283,7 +284,6 @@ function Invoke-Check {
     & $cppcheck @cppcheckArgs 2> $xmlOut
     if ($LASTEXITCODE -ne 0) { throw "cppcheck failed ($LASTEXITCODE)" }
 
-    $targetName = if ($env:BUILD_TARGET) { $env:BUILD_TARGET } else { $presets.Configure }
     $summaryScript = Join-Path $ToolsDir "CppcheckSummary.py"
     if (Test-Path $summaryScript) {
         $targetName = if ($env:BUILD_TARGET) { $env:BUILD_TARGET } else { $presets.Configure }
@@ -315,8 +315,8 @@ function Invoke-Doc {
 
 function Invoke-Clean {
     Resolve-Description
-    if (Test-Path $DescriptionFile) {
-        Invoke-Python -Arguments @((Join-Path $ToolsDir "Dependencies.py"), "-d", $DescriptionFile, "clean")
+    if ((Test-Path $DescriptionFile) -and (Test-Path $DependenciesScript)) {
+        Invoke-Python -Arguments @($DependenciesScript, "-d", $DescriptionFile, "clean")
     }
     foreach ($dir in @("build", "build-cov", "build-check", "build-perf", "dist")) {
         $full = Join-Path $RootDir $dir

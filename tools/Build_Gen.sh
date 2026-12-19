@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Prefer Description.xml variant (respects pre-set BUILD_TARGET)
-if [ -f "${0%/*}/../Description.xml" ] ; then
+if [ -f "${0%/*}/../Description.xml" ] && [ -f "${0%/*}/ResolveDescription.sh" ] && [ -f "${0%/*}/Dependencies.py" ] ; then
    # shellcheck source=ResolveDescription.sh
    . "${0%/*}/ResolveDescription.sh" || exit 1
 elif [ -z "$BUILD_TARGET" ] ; then

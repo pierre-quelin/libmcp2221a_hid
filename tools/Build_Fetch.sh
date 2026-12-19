@@ -1,10 +1,9 @@
 #!/bin/sh
 
 # Resolve + fetch components from Description.xml
-if [ -f "${0%/*}/../Description.xml" ] ; then
+if [ -f "${0%/*}/../Description.xml" ] && [ -f "${0%/*}/ResolveDescription.sh" ] && [ -f "${0%/*}/Dependencies.py" ] ; then
    # shellcheck source=ResolveDescription.sh
    . "${0%/*}/ResolveDescription.sh" || exit 1
-
    if command -v python3 >/dev/null 2>&1 ; then
       _PY=python3
    elif command -v python >/dev/null 2>&1 ; then

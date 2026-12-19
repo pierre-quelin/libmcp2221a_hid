@@ -61,9 +61,9 @@ if [ $# -eq 0 ] ; then
    echo
    echo "[0] - Quit"
    echo
-   
+
    read -p "Enter your choice: " _USRINPUT
-   
+
    case "$_USRINPUT" in
       "0")  echo "0 -> Bye"; exit0;;
       "1")  _FETCH=1; echo "fetch";;
@@ -107,7 +107,7 @@ if [ $_CLEAN -eq 1 ] ; then
    if [ -f ${0%/*}/tools/Build_Clean.sh ] ; then
    {
       ${0%/*}/tools/Build_Clean.sh
-      if [ $? -eq 1 ] ; then
+      if [ $? -ne 0 ] ; then
          echo "Build_Clean.sh failed !"
 	      end $_PAUSE 1
       fi
@@ -122,7 +122,7 @@ if [ $_FETCH -eq 1 ] ; then
    if [ -f ${0%/*}/tools/Build_Fetch.sh ] ; then
    {
       ${0%/*}/tools/Build_Fetch.sh
-      if [ $? -eq 1 ] ; then
+      if [ $? -ne 0 ] ; then
          echo "Build_Fetch.sh failed !"
 	      end $_PAUSE 1
       fi
@@ -130,14 +130,14 @@ if [ $_FETCH -eq 1 ] ; then
    fi
 }
 fi
- 
+
 # ===================== Gen ==================================================
 if [ $_GEN -eq 1 ] ; then
 {
    if [ -f ${0%/*}/tools/Build_Gen.sh ] ; then
    {
       ${0%/*}/tools/Build_Gen.sh
-      if [ $? -eq 1 ] ; then
+      if [ $? -ne 0 ] ; then
          echo "Build_Gen.sh failed !"
 	      end $_PAUSE 1
       fi
@@ -152,7 +152,7 @@ if [ $_CHECK -eq 1 ] ; then
    if [ -f ${0%/*}/tools/Build_Check.sh ] ; then
    {
       ${0%/*}/tools/Build_Check.sh
-      if [ $? -eq 1 ] ; then
+      if [ $? -ne 0 ] ; then
          echo "Build_Check.sh failed !"
          end $_PAUSE 1
       fi
