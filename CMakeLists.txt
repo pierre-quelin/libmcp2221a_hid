@@ -16,8 +16,6 @@ set(MAIN_HDRS
     src/mcp2221a/hid/mcp2221a_hid_types.hpp
 )
 
-set(${PROJECT_NAME}_GUID_CMAKE "8BC9CEB8-8B4A-11D0-8D11-00A0C56BC942" CACHE INTERNAL "Stored GUID")
-
 include(tools/LibDist.cmake)
 set(_DIST_ROOT "${MCP2221A_HID_DIST_ROOT}")
 
