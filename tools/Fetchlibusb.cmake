@@ -1,5 +1,5 @@
 # Binaires précompilés MSVC uniquement (mingw64 : package MinGW ; Linux : pkg-config distro)
-if(NOT ($ENV{BUILD_TARGET} MATCHES "msvc(-latest|[0-9]+)"))
+if(NOT MSVC)
     return()
 endif()
 
@@ -9,7 +9,7 @@ set(_libusb_deps_dir "${CMAKE_CURRENT_LIST_DIR}/../deps/libusb-${LIBUSB_VERSION}
 if(NOT EXISTS "${_libusb_deps_dir}/include/libusb.h")
     message(FATAL_ERROR
         "libusb ${LIBUSB_VERSION} introuvable dans ${_libusb_deps_dir}.\n"
-        "Exécuter Build.bat fetch (tools/Fetchlibusb_deps.bat) avant gen.")
+        "Exécuter Build.ps1 fetch (tools/Fetchlibusb_deps.bat) avant gen.")
 endif()
 
 set(libusb_SOURCE_DIR "${_libusb_deps_dir}")

@@ -11,12 +11,18 @@ permissions:
 jobs:
   build-test-publish:
     name: Build, check and publish
-    runs-on: windows-2025
+    runs-on: windows-latest
     env:
       BUILD_TARGET: mingw64
       BUILD_CONFIG: Release
 
     steps:
+      - name: Redirect TEMP/TMP to runner temp drive
+        shell: pwsh
+        run: |
+          "TEMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Checkout repository
         uses: actions/checkout@v6
 
@@ -35,31 +41,32 @@ jobs:
             toolchain:p
             make:p
             cmake:p
-            clang:p
+            clang:u
             pkgconf:p
             libusb:p
 
       - name: Export MSYS2 root path
-        shell: cmd
-        run: echo MSYS2_ROOT=${{ steps.msys2.outputs.msys2-location }}>> %GITHUB_ENV%
+        shell: pwsh
+        run: |
+          "MSYS2_ROOT=${{ steps.msys2.outputs.msys2-location }}" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Install Cppcheck
-        shell: cmd
+        shell: pwsh
         run: choco install -y cppcheck
 
       - name: Install Python dependencies
-        shell: cmd
+        shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          if exist tools\requirements.txt python -m pip install -r tools\requirements.txt
+          if (Test-Path tools\requirements.txt) { python -m pip install -r tools\requirements.txt }
 
       - name: Fetch and compile the library
-        shell: cmd
-        run: .\Build.bat all
+        shell: pwsh
+        run: .\Build.ps1 -Preset mingw64-release all
 
       - name: Run static checks
-        shell: cmd
-        run: .\Build.bat check
+        shell: pwsh
+        run: .\Build.ps1 -Preset mingw64-release check
 
       - name: Publish static check report
         if: always()

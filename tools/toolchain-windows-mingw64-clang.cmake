@@ -30,11 +30,15 @@ message(STATUS "CMAKE_MAKE_PROGRAM: ${CMAKE_MAKE_PROGRAM}")
 set(CMAKE_FIND_ROOT_PATH "${TOOLCHAIN_PREFIX}")
 message(STATUS "CMAKE_FIND_ROOT_PATH: ${CMAKE_FIND_ROOT_PATH}")
 
-# Compiler options
-set(CMAKE_C_FLAGS "-O0 -g3 -Wall -Wextra")
-set(CMAKE_CXX_FLAGS "-O0 -g3 -Wall -Wextra")
+# Compiler options (avoid writing large intermediate .s files to disk)
+set(CMAKE_C_FLAGS_INIT "-pipe")
+set(CMAKE_CXX_FLAGS_INIT "-pipe")
 
 # Modes for finding programs, libraries, and includes
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+
+if(NOT DEFINED ENV{BUILD_TARGET} OR "$ENV{BUILD_TARGET}" STREQUAL "")
+    set(ENV{BUILD_TARGET} "mingw64")
+endif()
