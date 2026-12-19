@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-test-publish:
-    name: Build, check and publish
+    name: Build, check and publish (Clang & GCC)
     runs-on: ubuntu-latest
     container:
       image: debian:trixie
@@ -27,29 +27,32 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            pkg-config \
-            libusb-1.0-0-dev \
             build-essential \
             ca-certificates \
+            clang \
+            clang-format \
+            clang-tidy \
             cmake \
+            cppcheck \
             git \
+            libusb-1.0-0-dev \
+            pkg-config \
             python3 \
-            python3-xmlschema \
-            python3-pip \
-            cppcheck
-          if [ -f tools/requirements.txt ]; then
-            python3 -m pip install --no-cache-dir --break-system-packages -r tools/requirements.txt
-          fi
+            python3-xmlschema
 
-      - name: Fetch and compile the library
+      - name: Fetch and compile (Linux Clang reference)
         shell: bash
         run: |
           chmod +x Build.sh tools/*.sh
-          ./Build.sh all
+          ./Build.sh --preset linux-clang-release all
 
-      - name: Run static checks
+      - name: Run static checks (Linux Clang)
         shell: bash
-        run: ./Build.sh check
+        run: ./Build.sh --preset linux-clang-release check
+
+      - name: Compile with secondary toolchain (Linux GCC)
+        shell: bash
+        run: ./Build.sh --preset linux-gcc-release gen
 
       - name: Publish static check report
         if: always()
@@ -66,4 +69,47 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: libmcp2221a_hid-debian-trixie-dist
+          path: dist/
+
+  cross-compile-aarch64:
+    name: Cross-compile (Raspberry Pi ARM64)
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    env:
+      BUILD_TARGET: linux-aarch64-trixie
+      BUILD_CONFIG: Release
+      PKG_CONFIG_PATH: /usr/lib/aarch64-linux-gnu/pkgconfig
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install ARM64 cross-toolchain and libusb
+        shell: bash
+        run: |
+          dpkg --add-architecture arm64
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            g++-aarch64-linux-gnu \
+            pkg-config \
+            libusb-1.0-0-dev:arm64 \
+            ca-certificates \
+            cmake \
+            make \
+            git \
+            python3 \
+            python3-xmlschema
+
+      - name: Cross-compile library (AArch64)
+        shell: bash
+        run: |
+          chmod +x Build.sh tools/*.sh
+          ./Build.sh --preset linux-aarch64-release all
+
+      - name: Publish ARM64 artifact
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: libmcp2221a_hid-linux-aarch64-trixie-dist
           path: dist/
