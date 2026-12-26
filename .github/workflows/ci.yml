@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: pierre-quelin/.github/.github/workflows/cpp-ci.yml@main
+    with:
+      project-name: libmcp2221a_hid
+      enable-arm64: true
+      enable-android-arm64: true
+      enable-sanitizers: false
+      enable-perf: false
+      enable-coverage: false
