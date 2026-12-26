@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25) # Debian Trixie 3.31
 
-project(libmcp2221a_hid VERSION 0.0.1)
+project(libmcp2221a_hid VERSION 0.0.4)
 
 # C++17 — public buffers use ConstByteSpan / MutableByteSpan (mcp2221a_hid_types.hpp)
 set(CMAKE_CXX_STANDARD 17)
@@ -75,7 +75,15 @@ endif()
 ################################################################################
 include(tools/Fetchlibusb.cmake)
 
-if(UNIX AND NOT APPLE)
+if(ANDROID)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(LIBUSB QUIET IMPORTED_TARGET libusb-1.0)
+    endif()
+    if(TARGET PkgConfig::LIBUSB)
+        target_link_libraries(${PROJECT_NAME} PUBLIC PkgConfig::LIBUSB)
+    endif()
+elseif(UNIX AND NOT APPLE)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(LIBUSB REQUIRED IMPORTED_TARGET libusb-1.0)
     target_link_libraries(${PROJECT_NAME} PUBLIC PkgConfig::LIBUSB)

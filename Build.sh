@@ -65,7 +65,7 @@ if [ $# -eq 0 ] ; then
    read -p "Enter your choice: " _USRINPUT
 
    case "$_USRINPUT" in
-      "0")  echo "0 -> Bye"; exit0;;
+      "0")  echo "0 -> Bye"; exit 0;;
       "1")  _FETCH=1; echo "fetch";;
       "2")  _GEN=1; echo "gen";;
       "3")  _CHECK=1; echo "check";;

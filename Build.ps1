@@ -263,7 +263,7 @@ function Invoke-Check {
         }
     } else {
         $vcxproj = Join-Path $binDir "libmcp2221a_hid.vcxproj"
-        $cppcheckArgs += @("--project=$vcxproj", "--project-configuration=$cfg|x64")
+        $cppcheckArgs += @("--project=$vcxproj", "--project-configuration=$cfg|x64", "-DNOGDI", "-DWIN32_LEAN_AND_MEAN")
         if ($cppcheckCfgDir) {
             $cppcheckArgs += @(
                 "--library=$(Join-Path $cppcheckCfgDir 'std.cfg')",
