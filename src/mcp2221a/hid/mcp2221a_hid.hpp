@@ -17,7 +17,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#if defined(__ANDROID__)
+struct libusb_context;
+struct libusb_device_handle;
+#else
 #include <libusb-1.0/libusb.h>
+#endif
 #include <memory>
 #include <string>
 #include <vector>
