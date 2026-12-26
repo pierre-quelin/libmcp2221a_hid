@@ -11,6 +11,88 @@
  * For the full license text, see: https://www.gnu.org/licenses/lgpl-3.0.txt
  */
 
+#if defined(__ANDROID__)
+#include "mcp2221a_hid.hpp"
+
+namespace mcp2221a
+{
+namespace hid
+{
+
+Device::Device() = default;
+Device::~Device() = default;
+Device::Device(Device&&) noexcept = default;
+Device& Device::operator=(Device&&) noexcept = default;
+
+void Device::_setUsbConfigurationIfNeeded(libusb_device_handle*) {}
+bool Device::_openHandleAndClaim() { return false; }
+bool Device::_sendReport(const Report&, Report*, bool) { _setError(Error::NotConnected); return false; }
+bool Device::_sendOutputReportControl(const Report&) { _setError(Error::NotConnected); return false; }
+bool Device::_claimHidInterface() { return false; }
+bool Device::_fillI2cSegment(Command, I2cClientAddress, std::uint16_t, ConstByteSpan, Report*) { return false; }
+bool Device::_i2cReadEngine(Command, I2cClientAddress, std::uint16_t, const I2cRetryPolicy&) { _setError(Error::NotConnected); return false; }
+bool Device::_sendI2cReportWithBusyRetry(const Report&, const I2cRetryPolicy&) { _setError(Error::NotConnected); return false; }
+bool Device::_i2cWriteNoStopWithPolicy(I2cClientAddress, ConstByteSpan, const I2cRetryPolicy&) { _setError(Error::NotConnected); return false; }
+
+const char* Device::lastLibusbErrorName() const
+{
+    return _lastLibusbErr != 0 ? "LIBUSB_ERROR_NOT_SUPPORTED" : "";
+}
+
+int Device::countDevices(std::uint16_t, std::uint16_t) const { return 0; }
+
+bool Device::openByIndex(std::uint16_t, std::uint16_t, int)
+{
+    _lastLibusbErr = -12;
+    _setError(Error::NotConnected);
+    return false;
+}
+
+bool Device::openBySN(std::uint16_t, std::uint16_t, const std::string&)
+{
+    _lastLibusbErr = -12;
+    _setError(Error::NotConnected);
+    return false;
+}
+
+void Device::close()
+{
+    _handle           = nullptr;
+    _claimedInterface = -1;
+}
+
+bool Device::statusSetParameters(CancelI2cTransfer, SetI2cSpeedTag, I2cClockDivider) { _setError(Error::NotConnected); return false; }
+bool Device::statusSetParameters(CancelI2cTransfer, SetI2cSpeedTag, I2cClockDivider, Report&) { _setError(Error::NotConnected); return false; }
+bool Device::getStatusSnapshot(StatusSnapshot&) { _setError(Error::NotConnected); return false; }
+bool Device::getStatusSnapshot(StatusSnapshot&, Report&) { _setError(Error::NotConnected); return false; }
+bool Device::readFlash(ReadFlashSubcode, std::vector<std::uint8_t>&) { _setError(Error::NotConnected); return false; }
+bool Device::readFlash(ReadFlashSubcode, std::vector<std::uint8_t>&, Report&) { _setError(Error::NotConnected); return false; }
+bool Device::readFlash(ReadFlashSubcode, Report&) { _setError(Error::NotConnected); return false; }
+bool Device::writeFlash(WriteFlashSubcode, const std::vector<std::uint8_t>&) { _setError(Error::NotConnected); return false; }
+bool Device::sendFlashPassword(const FlashPassword&) { _setError(Error::NotConnected); return false; }
+bool Device::i2cWrite(I2cClientAddress, ConstByteSpan) { _setError(Error::NotConnected); return false; }
+bool Device::i2cWriteRepeatedStart(I2cClientAddress, ConstByteSpan) { _setError(Error::NotConnected); return false; }
+bool Device::i2cWriteNoStop(I2cClientAddress, ConstByteSpan) { _setError(Error::NotConnected); return false; }
+bool Device::i2cRead(I2cClientAddress, std::uint16_t) { _setError(Error::NotConnected); return false; }
+bool Device::i2cRead(I2cClientAddress, std::uint16_t, const I2cRetryPolicy&) { _setError(Error::NotConnected); return false; }
+bool Device::i2cReadRepeatedStart(I2cClientAddress, std::uint16_t) { _setError(Error::NotConnected); return false; }
+bool Device::i2cReadRepeatedStart(I2cClientAddress, std::uint16_t, const I2cRetryPolicy&) { _setError(Error::NotConnected); return false; }
+bool Device::i2cReadComplete(I2cClientAddress, std::uint16_t, MutableByteSpan) { _setError(Error::NotConnected); return false; }
+bool Device::i2cReadComplete(I2cClientAddress, std::uint16_t, MutableByteSpan, const I2cRetryPolicy&) { _setError(Error::NotConnected); return false; }
+bool Device::i2cReadComplete(I2cClientAddress, std::uint16_t, std::vector<std::uint8_t>&) { _setError(Error::NotConnected); return false; }
+bool Device::i2cReadComplete(I2cClientAddress, std::uint16_t, std::vector<std::uint8_t>&, const I2cRetryPolicy&) { _setError(Error::NotConnected); return false; }
+bool Device::i2cGetData(MutableByteSpan, std::size_t&) { _setError(Error::NotConnected); return false; }
+bool Device::i2cWriteThenRead(I2cClientAddress, ConstByteSpan, I2cClientAddress, std::uint16_t, MutableByteSpan, std::size_t&) { _setError(Error::NotConnected); return false; }
+bool Device::i2cWriteThenRead(I2cClientAddress, ConstByteSpan, I2cClientAddress, std::uint16_t, MutableByteSpan, std::size_t&, I2cClockDivider) { _setError(Error::NotConnected); return false; }
+bool Device::setGpioOutputs(const std::array<GpioPinCommandBlock, 4U>&) { _setError(Error::NotConnected); return false; }
+bool Device::getGpioValues(std::array<GpioPinState, 4U>&) { _setError(Error::NotConnected); return false; }
+bool Device::setSramSettings(const std::array<std::uint8_t, 10U>&) { _setError(Error::NotConnected); return false; }
+bool Device::getSramSettings(Report&) { _setError(Error::NotConnected); return false; }
+bool Device::resetChip() { _setError(Error::NotConnected); return false; }
+
+} // namespace hid
+} // namespace mcp2221a
+#else
 #include "mcp2221a_hid.hpp"
 
 #include <algorithm>
@@ -1174,3 +1256,5 @@ int Device::countDevices(std::uint16_t vid, std::uint16_t pid) const
 
 } // namespace hid
 } // namespace mcp2221a
+
+#endif // defined(__ANDROID__)
